@@ -1,0 +1,20 @@
+name: trivy
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Vulnerability Scan
+        shell: bash
+        run: |
+          docker run aquasec/trivy image \
+            --timeout 30m \
+            --ignore-unfixed \
+            --severity CRITICAL \
+            --scanners vuln \
+            --exit-code 0 \
+            bkimminich/juice-shop || true
