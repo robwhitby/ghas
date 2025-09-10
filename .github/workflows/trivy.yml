@@ -4,17 +4,20 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   scan:
     runs-on: ubuntu-latest
     steps:
-      - name: Vulnerability Scan
-        shell: bash
-        run: |
-          docker run aquasec/trivy image \
-            --timeout 30m \
-            --ignore-unfixed \
-            --severity CRITICAL \
-            --scanners vuln \
-            --exit-code 0 \
-            bkimminich/juice-shop || true
+      - name: Scan image
+        uses: aquasecurity/trivy-action@0.33.1
+        with:
+          image-ref: bkimminich/juice-shop
+          scan-type: image
+          format: github
+          output: dependency-results.sbom.json
+          github-pat: ${{ secrets.GITHUB_TOKEN }}
+          severity: MEDIUM,HIGH,CRITICAL
+          scanners: vuln
